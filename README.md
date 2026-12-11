@@ -1,2 +1,2 @@
-# DRF-Project-Managment
-DRF Project Managment
+# DRF-Project-Management
+DRF Project Management
