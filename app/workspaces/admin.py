@@ -8,7 +8,6 @@ class WorkspaceAdmin(admin.ModelAdmin):
     list_display = ["title", "owner", "created_at", "updated_at"]
     search_fields = ["title"]
     list_filter = ["owner", "created_at", "updated_at"]
-    actions = ["create_owner", "update_owner", "delete_owner"]
 
 
 @admin.register(WorkspaceMember)

@@ -7,6 +7,8 @@ from rest_framework_simplejwt.views import (
     token_blacklist
 )
 
+app_name = "accounts"
+
 urlpatterns = [
     path("register/", views.RegisterAPIView.as_view(), name="register"),
     path("token/", token_obtain_pair, name="token"),

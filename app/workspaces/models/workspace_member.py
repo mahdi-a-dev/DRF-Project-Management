@@ -21,7 +21,7 @@ class WorkspaceMember(models.Model):
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name="workspace_membership"
+        related_name="workspace_memberships"
     )
     role = models.CharField(
         max_length=6,
@@ -39,7 +39,7 @@ class WorkspaceMember(models.Model):
         """Checks that the owner cannot be workspace member"""
 
         if self.user_id == self.workspace.owner_id:
-            raise ValidationError({"user": "User cannot be the owner"})
+            raise ValidationError("User cannot be the owner")
 
     def save(self, *args, **kwargs):
         # call full_clean before save.
