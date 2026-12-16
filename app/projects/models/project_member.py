@@ -2,6 +2,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth import get_user_model
 
+from workspaces.models import WorkspaceMember
+
 User = get_user_model()
 
 
@@ -16,13 +18,24 @@ class ProjectMember(models.Model):
         return f"{self.user_id} - {self.project.title}"
 
     def clean(self):
-        """Checks that the owner of workspace and project be project member"""
+        """
+        Checks that user is member of the project's workspace
+        and prevent workspace owners and project owners from
+        being added as project members.
+        """
+        is_workspace_member = WorkspaceMember.objects.filter(
+            workspace_id=self.project.workspace_id,
+            user_id=self.user_id
+        ).exists()
+
+        if self.user_id == self.project.owner_id:
+            raise ValidationError("User cannot be the project owner")
 
         if self.user_id == self.project.workspace.owner_id:
             raise ValidationError("User cannot be a workspace owner")
 
-        if self.user_id == self.project.owner_id:
-            raise ValidationError("User cannot be the project owner")
+        if not is_workspace_member:
+            raise ValidationError("User must be a member of the project's workspace")
 
     def save(self, *args, **kwargs):
         # call full_clean before save.
