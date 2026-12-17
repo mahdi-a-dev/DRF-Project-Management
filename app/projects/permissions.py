@@ -3,10 +3,48 @@ from rest_framework.permissions import SAFE_METHODS
 from projects.models import Project
 from workspaces.models import Workspace, WorkspaceMember
 
-class CanAccessProject(permissions.BasePermission):
-    """Can access project permission"""
+def has_workspace_access(request, workspace, project=None, is_creating_project=False):
+    """
+    Helper method for determining access permissions for projects and project members.
+    Allows Workspace owners and members to list projects and project members.
+    Only Workspace owners and project owner can create, update, or delete a project or a project member.
+    To add a project to workspace, the individual must hold the Admin role.
+
+    Args:
+        request (HttpRequest):
+        workspace: Workspace
+        project: Project
+        is_creating_project: bool
+
+    Returns:
+        bool
+    """
+    if workspace.owner_id == request.user.id:
+        return True
+
+    membership = WorkspaceMember.objects.filter(
+        workspace=workspace,
+        user=request.user
+    ).first()
+
+    if not membership:
+        return False
+
+    if request.method in SAFE_METHODS:
+        return True
+
+    if is_creating_project:
+        return membership.role == WorkspaceMember.Role.ADMIN
+    else:
+        return project.owner_id == request.user.id
+
+class CanAccessWorkspaceProjectCollection(permissions.BasePermission):
+    """
+    Allows workspace owners and members to list projects.
+    Only workspace owners and admins can create projects.
+    """
     def has_permission(self, request, view):
-        # get workspace by giving query param
+        # get workspace by giving url param
         workspace = Workspace.objects.filter(
             pk=view.kwargs.get("workspace_id")
         ).first()
@@ -14,61 +52,14 @@ class CanAccessProject(permissions.BasePermission):
         if not workspace:
             return False
 
-        # check user is owner
-        is_workspace_owner = workspace.owner_id == request.user.id
-
-        if is_workspace_owner:
-            return True
-
-        # check user is member
-        workspace_member = WorkspaceMember.objects.filter(
-            workspace=workspace,
-            user=request.user,
-        ).first()
-
-        if not workspace_member:
-            return False
-
-        if request.method in SAFE_METHODS:
-            return True
-
-        # check user is admin
-        return workspace_member.role == WorkspaceMember.Role.ADMIN
+        return has_workspace_access(request, workspace, is_creating_project=True)
 
 
-class IsOwnerOrAdminOrMember(permissions.BasePermission):
-    """Is workspace owner or admin or member"""
-    def has_object_permission(self, request, view, obj):
-        # Check obj is instance of Project or ProjectMember.
-        if isinstance(obj, Project):
-            project = obj
-
-        else:
-            project = obj.project
-
-        # check user is workspace owner
-        is_workspace_owner = project.workspace.owner_id == request.user.id
-
-        if is_workspace_owner:
-            return True
-
-        # check user is member
-        workspace_member = WorkspaceMember.objects.filter(
-            workspace=project.workspace,
-            user=request.user,
-        ).first()
-
-        if not workspace_member:
-            return False
-
-        if request.method in SAFE_METHODS:
-            return True
-
-        return workspace_member.role == WorkspaceMember.Role.ADMIN
-
-
-class CanAccessProjectMember(permissions.BasePermission):
-    """Can access project member permission"""
+class CanAccessProjectMemberCollection(permissions.BasePermission):
+    """
+    Allows workspace owners and members to list project members.
+    Only workspace owners and project admin can add project members.
+    """
     def has_permission(self, request, view):
         project = Project.objects.filter(
             pk=view.kwargs.get("project_id")
@@ -77,52 +68,20 @@ class CanAccessProjectMember(permissions.BasePermission):
         if not project:
             return False
 
-        # check user is owner
-        is_workspace_owner = project.workspace.owner_id == request.user.id
-
-        if is_workspace_owner:
-            return True
-
-        # check user is member
-        workspace_member = WorkspaceMember.objects.filter(
-            workspace=project.workspace,
-            user=request.user,
-        ).first()
-
-        if not workspace_member:
-            return False
-
-        if request.method in SAFE_METHODS:
-            return True
-
-        # check user is admin
-        return workspace_member.role == WorkspaceMember.Role.ADMIN
+        return has_workspace_access(request, project.workspace, project=project)
 
 
-# class IsOwnerOrAdmin(permissions.BasePermission):
-#     def has_object_permission(self, request, view, obj):
-#         # Check obj is instance of Workspace or WorkspaceMember.
-#         if isinstance(obj, Project):
-#             project = obj
-#         else:
-#             project = obj.project
-#
-#         # check user is workspace owner
-#         is_workspace_owner = project.workspace.owner_id == request.user.id
-#
-#         if is_workspace_owner:
-#             return True
-#
-#         # check user is member
-#         workspace_member = WorkspaceMember.objects.filter(
-#             workspace=project.workspace,
-#             user=request.user,
-#         ).first()
-#
-#         if not workspace_member:
-#             return False
-#
-#         if request.method in SAFE_METHODS:
-#             return True
-#
-#         return workspace_member.role == WorkspaceMember.Role.ADMIN
+class WorkspaceProjectObjectPermission(permissions.BasePermission):
+    """
+    Allows workspace owners and members to retrieve project and project members.
+    Only workspace owners and project admin can update or delete them.
+    """
+    def has_object_permission(self, request, view, obj):
+        # Check obj is instance of Project or ProjectMember.
+        if isinstance(obj, Project):
+            project = obj
+
+        else:
+            project = obj.project
+
+        return has_workspace_access(request, project.workspace, project=project)
