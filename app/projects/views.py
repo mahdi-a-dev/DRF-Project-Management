@@ -1,39 +1,43 @@
 from django.db.models.query_utils import Q
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.generics import ListCreateAPIView, ListAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import ListCreateAPIView, ListAPIView, RetrieveUpdateDestroyAPIView, RetrieveDestroyAPIView
 
 from projects.models import Project, ProjectMember
-from projects.permissions import IsOwnerOrAdminOrMember, CanAccessProjectMember, CanAccessProject
-from projects.serializers import ProjectSerializer, ProjectMemberSerializer
+from projects.permissions import WorkspaceProjectObjectPermission, CanAccessProjectMemberCollection, CanAccessWorkspaceProjectCollection
+from projects.serializers import ProjectMemberSerializer, ProjectDetailSerializer, \
+    ProjectListCreateSerializer
 
 
 class ProjectListAPIView(ListAPIView):
     """List all projects for owner or member"""
-    serializer_class = ProjectSerializer
+    serializer_class = ProjectListCreateSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         return Project.objects.filter(
+            Q(workspace__owner=self.request.user) |
             Q(owner=self.request.user) |
             Q(members__user=self.request.user)
         )
 
 
 class ProjectDetailAPIView(RetrieveUpdateDestroyAPIView):
-    """Retrieve, update or delete an project"""
-    serializer_class = ProjectSerializer
-    permission_classes = [IsAuthenticated, IsOwnerOrAdminOrMember]
+    """Retrieve, update or delete a project"""
+    serializer_class = ProjectDetailSerializer
+    permission_classes = [IsAuthenticated, WorkspaceProjectObjectPermission]
+    lookup_field = "pk"
+    lookup_url_kwarg = "project_id"
 
     def get_queryset(self):
         return Project.objects.filter(
-            pk=self.kwargs.get("pk")
+            pk=self.kwargs.get("project_id")
         )
 
 
 class WorkspaceProjectListCreateAPIView(ListCreateAPIView):
     """List all projects or create a new project for a workspace"""
-    serializer_class = ProjectSerializer
-    permission_classes = [IsAuthenticated, CanAccessProject]
+    serializer_class = ProjectListCreateSerializer
+    permission_classes = [IsAuthenticated, CanAccessWorkspaceProjectCollection]
 
     def get_queryset(self):
         return Project.objects.filter(
@@ -50,7 +54,7 @@ class WorkspaceProjectListCreateAPIView(ListCreateAPIView):
 class ProjectMemberListCreateAPIView(ListCreateAPIView):
     """List all members or create a new member for a project"""
     serializer_class = ProjectMemberSerializer
-    permission_classes = [IsAuthenticated, CanAccessProjectMember]
+    permission_classes = [IsAuthenticated, CanAccessProjectMemberCollection]
 
     def get_queryset(self):
         return ProjectMember.objects.filter(
@@ -63,14 +67,14 @@ class ProjectMemberListCreateAPIView(ListCreateAPIView):
         )
 
 
-class ProjectMemberDetailAPIView(RetrieveUpdateDestroyAPIView):
-    """Retrieve, update or delete an project member"""
+class ProjectMemberDetailAPIView(RetrieveDestroyAPIView):
+    """Retrieve or delete a project member"""
     serializer_class = ProjectMemberSerializer
-    permission_classes = [IsAuthenticated, IsOwnerOrAdminOrMember]
+    permission_classes = [IsAuthenticated, WorkspaceProjectObjectPermission]
     lookup_field = "pk"
     lookup_url_kwarg = "member_id"
 
     def get_queryset(self):
         return ProjectMember.objects.filter(
-            project_id=self.kwargs.get("pk")
+            project_id=self.kwargs.get("project_id")
         )
