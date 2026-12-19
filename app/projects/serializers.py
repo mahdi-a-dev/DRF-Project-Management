@@ -1,77 +1,99 @@
 from rest_framework import serializers
-
+from common import serializers as common_serializers
 from projects.models import Project, ProjectMember
 from workspaces.models import WorkspaceMember, Workspace
 
 
-class ProjectDetailSerializer(serializers.ModelSerializer):
-    """Project detail serializer"""
-    class Meta:
-        model = Project
-        fields = ('id', 'title', 'description', "workspace", "owner", 'created_at', "updated_at")
-        read_only_fields = ('id', "workspace", 'created_at')
-
-    def validate(self, attrs):
-        owner = attrs.get("owner")
-        project = Project.objects.filter(
-            pk=self.context["view"].kwargs["project_id"]).first()
-
-        if owner.id == project.workspace.owner_id:
-            return attrs
-
-        admin_member = WorkspaceMember.objects.filter(
-                workspace=project.workspace,
-                user_id=owner.id,
-                role=WorkspaceMember.Role.ADMIN
-        ).exists()
-
-        if not admin_member:
-            raise serializers.ValidationError({"owner": "Owner must be Admin member or owner of the workspace"})
-
-        return attrs
-
 class ProjectListCreateSerializer(serializers.ModelSerializer):
-    """Project list, create serializer"""
+    """Serializer for listing and creating projects."""
+
+    workspace = common_serializers.WorkspaceSummarySerializer(read_only=True)
+    owner = common_serializers.UserSummarySerializer(read_only=True)
+
     class Meta:
         model = Project
         fields = ('id', 'title', 'description', "workspace", "owner", 'created_at', "updated_at")
-        read_only_fields = ('id', "workspace", "owner", 'created_at')
+        read_only_fields = ('id', "workspace", "owner", 'created_at', 'updated_at')
 
     def validate(self, attrs):
-        owner = self.context["view"].kwargs["request"].user
+        request = self.context["request"]
+        workspace_id = self.context["view"].kwargs["workspace_id"]
 
-        workspace = Workspace.objects.filter(
-            pk=self.context["view"].kwargs["workspace_id"]
-        )
+        workspace = Workspace.objects.filter(id=workspace_id).first()
 
-        if owner.id == workspace.owner_id:
+        if workspace is None:
+            raise serializers.ValidationError({"workspace": "Workspace id does not exist."})
+
+        owner = request.user
+
+        if owner.pk == workspace.owner_id:
             return attrs
 
-        admin_member = WorkspaceMember.objects.filter(
+        is_admin = WorkspaceMember.objects.filter(
                 workspace=workspace,
                 user_id=owner.id,
                 role=WorkspaceMember.Role.ADMIN
         ).exists()
 
-        if not admin_member:
-            raise serializers.ValidationError({"owner": "Owner must be Admin member or owner of the workspace"})
+        if not is_admin:
+            raise serializers.ValidationError(
+                {
+                    "owner": "Owner must be Admin member or owner of the workspace member to create a project."
+                }
+            )
 
         return attrs
 
 
+class ProjectDetailSerializer(serializers.ModelSerializer):
+    """Serializer for retrieving and updating a project"""
+
+    workspace = common_serializers.WorkspaceSummarySerializer(read_only=True)
+    owner = common_serializers.UserSummarySerializer(read_only=True)
+    owner_id = serializers.PrimaryKeyRelatedField(
+        source='owner',
+        queryset=common_serializers.User.objects.all(),
+        required=False,
+        write_only=True
+    )
+
+    class Meta:
+        model = Project
+        fields = ('id', 'title', 'description', "workspace", "owner", "owner_id", 'created_at', "updated_at")
+        read_only_fields = ('id', "workspace", "owner", 'created_at', 'updated_at')
+
+    def validate_owner_id(self, owner):
+        workspace = self.instance.workspace
+
+        if owner.pk == workspace.owner_id:
+            return owner
+
+        is_admin = WorkspaceMember.objects.filter(
+                workspace=workspace,
+                user_id=owner.id,
+                role=WorkspaceMember.Role.ADMIN
+        ).exists()
+
+        if not is_admin:
+            raise serializers.ValidationError("Project owner must be the workspace owner or an admin member.")
+
+        return owner
+
+
 class ProjectMemberSerializer(serializers.ModelSerializer):
     """Project member serializer"""
+    project = common_serializers.ProjectSummarySerializer(read_only=True)
+    user = common_serializers.UserSummarySerializer(read_only=True)
+
     class Meta:
         model = ProjectMember
         fields = ("id", "project", "user", "joined_at")
         read_only_fields = ("id", "project", "joined_at")
 
     def validate(self, attrs):
-        user = attrs.get("user")
+        user = attrs.get("user", self.instance.user)
 
-        project_id = self.context["view"].kwargs["project_id"]
-
-        project = Project.objects.filter(id=project_id).first()
+        project = self.context["view"].get_queryset().first()
 
         workspace = project.workspace
 
@@ -85,6 +107,6 @@ class ProjectMemberSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"user": "owner of project cannot be a member."})
 
         if ProjectMember.objects.filter(project=project, user=user).exists():
-            raise serializers.ValidationError({"user": "user already exists in workspace."})
+            raise serializers.ValidationError({"user": "user is already a member of this project."})
 
         return attrs
