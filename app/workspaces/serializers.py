@@ -1,16 +1,6 @@
 from rest_framework import serializers
-from django.contrib.auth import get_user_model
+from common.serializers import UserSummarySerializer, User
 from workspaces.models import Workspace, WorkspaceMember
-
-User = get_user_model()
-
-
-class UserSummarySerializer(serializers.ModelSerializer):
-    """Displaying user's summary information."""
-    class Meta:
-        model = User
-        fields = ["id", "username"]
-        read_only_fields = ["id", "username"]
 
 
 class WorkspaceSerializer(serializers.ModelSerializer):
