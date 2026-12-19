@@ -1,6 +1,6 @@
 from rest_framework import permissions
 from rest_framework.permissions import SAFE_METHODS
-from projects.models import Project
+from projects.models import Project, ProjectMember
 from workspaces.models import Workspace, WorkspaceMember
 
 def has_workspace_access(request, workspace, project=None, is_creating_project=False):
@@ -41,7 +41,7 @@ def has_workspace_access(request, workspace, project=None, is_creating_project=F
 class CanAccessWorkspaceProjectCollection(permissions.BasePermission):
     """
     Allows workspace owners and members to list projects.
-    Only workspace owners and admins can create projects.
+    Only workspace owners and project admin can create projects.
     """
     def has_permission(self, request, view):
         # get workspace by giving url param
@@ -81,7 +81,10 @@ class WorkspaceProjectObjectPermission(permissions.BasePermission):
         if isinstance(obj, Project):
             project = obj
 
-        else:
+        elif isinstance(obj, ProjectMember):
             project = obj.project
+
+        else:
+            return False
 
         return has_workspace_access(request, project.workspace, project=project)
