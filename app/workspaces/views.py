@@ -46,6 +46,10 @@ class WorkspaceMemberListCreateAPIView(ListCreateAPIView):
     def get_queryset(self):
         return WorkspaceMember.objects.filter(
             workspace_id=self.kwargs['workspace_id']
+        ).select_related(
+            "workspace",
+            "workspace__owner",
+            "user"
         )
 
     def perform_create(self, serializer):
@@ -62,4 +66,8 @@ class WorkspaceMemberDetailAPIView(RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return WorkspaceMember.objects.filter(
             workspace_id=self.kwargs['workspace_id']
+        ).select_related(
+            "workspace",
+            "workspace__owner",
+            "user"
         )
