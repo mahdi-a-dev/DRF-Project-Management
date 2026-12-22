@@ -2,6 +2,9 @@ from rest_framework import serializers
 from common import serializers as common_serializers
 from projects.models import Project, ProjectMember
 from workspaces.models import WorkspaceMember, Workspace
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 
 class ProjectListCreateSerializer(serializers.ModelSerializer):
@@ -52,7 +55,7 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
     owner = common_serializers.UserSummarySerializer(read_only=True)
     owner_id = serializers.PrimaryKeyRelatedField(
         source='owner',
-        queryset=common_serializers.User.objects.all(),
+        queryset=User.objects.all(),
         required=False,
         write_only=True
     )
@@ -85,15 +88,27 @@ class ProjectMemberSerializer(serializers.ModelSerializer):
     project = common_serializers.ProjectSummarySerializer(read_only=True)
     user = common_serializers.UserSummarySerializer(read_only=True)
 
+    user_id = serializers.PrimaryKeyRelatedField(
+        source='user',
+        queryset=User.objects.all(),
+        required=False,
+        write_only=True
+    )
+
     class Meta:
         model = ProjectMember
-        fields = ("id", "project", "user", "joined_at")
-        read_only_fields = ("id", "project", "joined_at")
+        fields = ("id", "project", "user", "user_id", "joined_at")
+        read_only_fields = ("id", "user", "project", "joined_at")
 
     def validate(self, attrs):
-        user = attrs.get("user", self.instance.user)
+        user = attrs.get("user", self.instance)
 
-        project = self.context["view"].get_queryset().first()
+        project_id = self.context["view"].kwargs.get("project_id")
+        project = Project.objects.filter(pk=project_id).first()
+        if project is None:
+            raise serializers.ValidationError(
+                {"project": "Project does not exist."}
+            )
 
         workspace = project.workspace
 

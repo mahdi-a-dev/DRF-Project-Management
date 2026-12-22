@@ -1,10 +1,13 @@
 from rest_framework import serializers
-from common.serializers import UserSummarySerializer, User
+from common.serializers import UserSummarySerializer
+from django.contrib.auth import get_user_model
 from workspaces.models import Workspace, WorkspaceMember
+
+User = get_user_model()
 
 
 class WorkspaceSerializer(serializers.ModelSerializer):
-    """Workspace serializer to read/create/update/delete."""
+    """Serializer for Workspace CRUD operations."""
     owner = UserSummarySerializer(read_only=True)
 
     class Meta:
@@ -14,7 +17,7 @@ class WorkspaceSerializer(serializers.ModelSerializer):
 
 
 class WorkspaceMemberSerializer(serializers.ModelSerializer):
-    """WorkspaceMember serializer to read/create/update/delete."""
+    """Serializer for WorkspaceMember CRUD operations."""
     user = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
     workspace = serializers.StringRelatedField(read_only=True)
 
@@ -24,7 +27,7 @@ class WorkspaceMemberSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "joined_at"]
 
     def validate_user(self, user):
-        """Check if user is a owner or duplicate member."""
+        """Check if user is an owner or duplicate member."""
         workspace_id = self.context["view"].kwargs["workspace_id"]
 
         workspace = Workspace.objects.filter(

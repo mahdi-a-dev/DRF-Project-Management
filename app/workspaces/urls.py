@@ -6,10 +6,10 @@ app_name = "workspaces"
 
 urlpatterns = [
     # workspace
-    path("", views.WorkspaceListCreateAPIView.as_view(), name="workspace-list-create"),
-    path("<int:pk>/", views.WorkspaceDetailAPIView.as_view(), name="workspace-detail"),
+    path("", views.WorkspaceListCreateAPIView.as_view(), name="list-create"),
+    path("<int:pk>/", views.WorkspaceDetailAPIView.as_view(), name="detail"),
 
     # workspace member
-    path("<int:workspace_id>/members/", views.WorkspaceMemberListCreateAPIView.as_view(), name="workspace-member-list-create"),
-    path("<int:workspace_id>/members/<int:member_id>/", views.WorkspaceMemberDetailAPIView.as_view(), name="workspace-member-detail"),
+    path("<int:workspace_id>/members/", views.WorkspaceMemberListCreateAPIView.as_view(), name="member-list-create"),
+    path("<int:workspace_id>/members/<int:member_id>/", views.WorkspaceMemberDetailAPIView.as_view(), name="member-detail"),
 ]

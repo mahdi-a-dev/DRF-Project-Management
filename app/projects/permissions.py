@@ -74,7 +74,7 @@ class CanAccessProjectMemberCollection(permissions.BasePermission):
 class WorkspaceProjectObjectPermission(permissions.BasePermission):
     """
     Allows workspace owners and members to retrieve project and project members.
-    Only workspace owners and project admin can update or delete them.
+    Only workspace owners and project owner can update or delete them.
     """
     def has_object_permission(self, request, view, obj):
         # Check obj is instance of Project or ProjectMember.
