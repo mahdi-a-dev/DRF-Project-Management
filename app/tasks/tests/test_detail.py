@@ -1,20 +1,26 @@
+from common.factories import (
+    accounts_factories as af,
+)
+from common.factories import (
+    projects_factories as pf,
+)
+from common.factories import (
+    tasks_factories as tf,
+)
+from common.factories import (
+    workspaces_factories as wf,
+)
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from common.factories import (
-    accounts_factories as af,
-    workspaces_factories as wf,
-    projects_factories as pf,
-    tasks_factories as tf,
-)
 
 User = get_user_model()
 
 
 class TestTaskDetailView(APITestCase):
     """Test cases for TaskDetailAPIView."""
+
     @classmethod
     def setUpTestData(cls):
         cls.workspace_owner = af.create_test_user(username="workspace-owner")
@@ -24,7 +30,9 @@ class TestTaskDetailView(APITestCase):
         )
 
         cls.member = af.create_test_user(username="member")
-        cls.workspace_member = wf.create_test_workspace_member(workspace=cls.workspace, user=cls.member)
+        cls.workspace_member = wf.create_test_workspace_member(
+            workspace=cls.workspace, user=cls.member
+        )
         pf.create_test_project_member(project=cls.project, user=cls.member)
 
         cls.task = tf.create_test_task(
@@ -72,7 +80,9 @@ class TestTaskDetailView(APITestCase):
         """Unauthenticated user cannot retrieve a task."""
 
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_update_task_detail_as_assigned_member(self):
         """A project member can update a task they created and are assigned to."""

@@ -1,19 +1,23 @@
+from common.factories import (
+    accounts_factories as af,
+)
+from common.factories import (
+    projects_factories as pf,
+)
+from common.factories import (
+    workspaces_factories as wf,
+)
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from common.factories import (
-    accounts_factories as af,
-    workspaces_factories as wf,
-    projects_factories as pf,
-)
 
 User = get_user_model()
 
 
 class TestProjectListView(APITestCase):
     """Test cases for ProjectListAPIView."""
+
     @classmethod
     def setUpTestData(cls):
         cls.url = reverse("projects:list")
@@ -25,7 +29,9 @@ class TestProjectListView(APITestCase):
         )
 
         cls.member = af.create_test_user(username="member")
-        cls.workspace_member = wf.create_test_workspace_member(workspace=cls.workspace, user=cls.member)
+        cls.workspace_member = wf.create_test_workspace_member(
+            workspace=cls.workspace, user=cls.member
+        )
 
         pf.create_test_project_member(project=cls.project, user=cls.member)
 
@@ -55,7 +61,9 @@ class TestProjectListView(APITestCase):
         """Unauthenticated user cannot list projects."""
 
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_list_projects_non_member_sees_none(self):
         """A non-member sees no projects."""

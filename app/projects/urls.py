@@ -9,17 +9,17 @@ urlpatterns = [
     path("<int:project_id>/", views.ProjectDetailAPIView.as_view(), name="detail"),
     path(
         "workspaces/<int:workspace_id>/projects/",
-         views.WorkspaceProjectListCreateAPIView.as_view(),
-        name="workspace_project_list_create"
+        views.WorkspaceProjectListCreateAPIView.as_view(),
+        name="workspace_project_list_create",
     ),
     path(
         "<int:project_id>/members/",
         views.ProjectMemberListCreateAPIView.as_view(),
-        name="member_list_create"
+        name="member_list_create",
     ),
     path(
         "<int:project_id>/members/<int:member_id>/",
         views.ProjectMemberDetailAPIView.as_view(),
-        name="member_detail"
+        name="member_detail",
     ),
 ]

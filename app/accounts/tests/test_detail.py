@@ -1,14 +1,15 @@
+from common.factories import accounts_factories as f
+from django.contrib.auth import get_user_model
+from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
-from common.factories import accounts_factories as f
-from django.urls import reverse
-from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
 
 class TestUserDetailView(APITestCase):
     """Test cases for UserDetail view."""
+
     @classmethod
     def setUpTestData(cls):
         cls.url = reverse("accounts:me")
@@ -51,7 +52,9 @@ class TestUserDetailView(APITestCase):
             data={"email": email},
         )
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )
         self.assertIn("email", response.data)
 
         self.user.refresh_from_db()

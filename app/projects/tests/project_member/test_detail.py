@@ -1,13 +1,17 @@
+from common.factories import (
+    accounts_factories as af,
+)
+from common.factories import (
+    projects_factories as pf,
+)
+from common.factories import (
+    workspaces_factories as wf,
+)
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from common.factories import (
-    accounts_factories as af,
-    workspaces_factories as wf,
-    projects_factories as pf,
-)
 from projects.models import ProjectMember
 
 User = get_user_model()
@@ -15,6 +19,7 @@ User = get_user_model()
 
 class TestProjectMemberDetailView(APITestCase):
     """Test cases for ProjectMemberDetailAPIView."""
+
     @classmethod
     def setUpTestData(cls):
         cls.workspace_owner = af.create_test_user(username="workspace-owner")
@@ -62,7 +67,9 @@ class TestProjectMemberDetailView(APITestCase):
         """Unauthenticated user cannot retrieve a project member detail."""
 
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_get_project_member_detail_non_member_forbidden(self):
         """A non-member cannot retrieve a project member detail."""
@@ -77,8 +84,12 @@ class TestProjectMemberDetailView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.delete(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT, response.data)
-        self.assertFalse(ProjectMember.objects.filter(pk=self.project_member.pk).exists())
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.data
+        )
+        self.assertFalse(
+            ProjectMember.objects.filter(pk=self.project_member.pk).exists()
+        )
 
     def test_delete_project_member_as_admin_member(self):
         """Workspace admin member removes a project member."""
@@ -86,7 +97,9 @@ class TestProjectMemberDetailView(APITestCase):
         self.client.force_authenticate(user=self.project_owner)
         response = self.client.delete(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.data
+        )
 
     def test_delete_project_member_as_regular_member_forbidden(self):
         """A regular workspace member cannot remove a project member."""

@@ -1,6 +1,6 @@
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
@@ -13,21 +13,13 @@ class WorkspaceMember(models.Model):
         MEMBER = "member"
 
     workspace = models.ForeignKey(
-        "Workspace",
-        on_delete=models.CASCADE,
-        related_name="members"
+        "Workspace", on_delete=models.CASCADE, related_name="members"
     )
 
     user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name="workspace_memberships"
+        User, on_delete=models.CASCADE, related_name="workspace_memberships"
     )
-    role = models.CharField(
-        max_length=6,
-        choices=Role.choices,
-        default=Role.MEMBER
-    )
+    role = models.CharField(max_length=6, choices=Role.choices, default=Role.MEMBER)
 
     joined_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -51,7 +43,6 @@ class WorkspaceMember(models.Model):
         ordering = ["-joined_at"]
         constraints = [
             models.UniqueConstraint(
-                fields=["user", "workspace"],
-                name="unique_workspace_member"
+                fields=["user", "workspace"], name="unique_workspace_member"
             )
         ]

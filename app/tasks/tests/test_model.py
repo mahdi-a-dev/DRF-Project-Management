@@ -1,11 +1,18 @@
-from django.contrib.auth import get_user_model
-from django.test import TestCase
 from common.factories import (
     accounts_factories as af,
-    workspaces_factories as wf,
+)
+from common.factories import (
     projects_factories as pf,
+)
+from common.factories import (
     tasks_factories as tf,
 )
+from common.factories import (
+    workspaces_factories as wf,
+)
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+
 from tasks.models import Task
 
 User = get_user_model()
@@ -13,6 +20,7 @@ User = get_user_model()
 
 class TestTaskModel(TestCase):
     """Test Task Model"""
+
     @classmethod
     def setUpTestData(cls):
         cls.workspace_owner = af.create_test_user(username="workspace-owner")
@@ -33,4 +41,6 @@ class TestTaskModel(TestCase):
         data = self.task
 
         self.assertTrue(isinstance(data, Task))
-        self.assertEqual(str(data), f"{data.title} created by {data.created_by.username}")
+        self.assertEqual(
+            str(data), f"{data.title} created by {data.created_by.username}"
+        )

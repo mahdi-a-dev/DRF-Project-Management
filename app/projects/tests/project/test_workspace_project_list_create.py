@@ -1,18 +1,23 @@
+from common.factories import (
+    accounts_factories as af,
+)
+from common.factories import (
+    projects_factories as pf,
+)
+from common.factories import (
+    workspaces_factories as wf,
+)
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from common.factories import (
-    accounts_factories as af,
-    workspaces_factories as wf,
-    projects_factories as pf,
-)
-
 User = get_user_model()
+
 
 class TestWorkspaceProjectListCreateView(APITestCase):
     """Test cases for WorkspaceProjectListCreateAPIView."""
+
     @classmethod
     def setUpTestData(cls):
         cls.workspace_owner = af.create_test_user(username="workspace-owner")
@@ -55,7 +60,9 @@ class TestWorkspaceProjectListCreateView(APITestCase):
         """Unauthenticated user cannot list workspace projects."""
 
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_create_project_as_workspace_owner(self):
         """Workspace owner can create a project in their workspace."""

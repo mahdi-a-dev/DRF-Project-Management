@@ -1,13 +1,11 @@
-from rest_framework.permissions import BasePermission, SAFE_METHODS
 from projects.models import Project, ProjectMember
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
 def is_project_manager(user, project):
     """Check whether user is workspace owner of the project owner"""
-    return (
-        project.workspace.owner_id == user.pk
-        or project.owner_id == user.id
-    )
+    return project.workspace.owner_id == user.pk or project.owner_id == user.id
+
 
 def is_project_member(user, project):
     """Check user is an member of the project"""
@@ -24,12 +22,15 @@ class CanAccessProjectTasksCollection(BasePermission):
     GET, POST:
         Workspace owner, project owner and project member.
     """
+
     def has_permission(self, request, view):
-        project = Project.objects.select_related(
-            'workspace',
-        ).filter(
-            pk=view.kwargs.get("project_id")
-        ).first()
+        project = (
+            Project.objects.select_related(
+                "workspace",
+            )
+            .filter(pk=view.kwargs.get("project_id"))
+            .first()
+        )
 
         if not project:
             return False
@@ -46,6 +47,7 @@ class ProjectTaskObjectPermission(BasePermission):
     """
     Permission for retrieving and updating a single task.
     """
+
     def has_object_permission(self, request, view, obj):
         project = obj.project
         user = request.user
@@ -59,10 +61,8 @@ class ProjectTaskObjectPermission(BasePermission):
         if request.method in SAFE_METHODS:
             return True
 
-        return (
-            obj.created_by_id == user.pk
-            and obj.assigned_to_id == user.pk
-        )
+        return obj.created_by_id == user.pk and obj.assigned_to_id == user.pk
+
 
 class TaskStatusPermission(BasePermission):
     """
@@ -73,6 +73,7 @@ class TaskStatusPermission(BasePermission):
     Project members:
         Can change status only for tasks assigned to themselves.
     """
+
     def has_object_permission(self, request, view, obj):
         project = obj.project
         user = request.user
@@ -80,7 +81,4 @@ class TaskStatusPermission(BasePermission):
         if is_project_manager(user, project):
             return True
 
-        return (
-            is_project_member(user, project)
-            and obj.assigned_to_id == user.pk
-        )
+        return is_project_member(user, project) and obj.assigned_to_id == user.pk

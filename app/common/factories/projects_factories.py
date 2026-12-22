@@ -12,6 +12,7 @@ def create_test_project(workspace, owner, **kwargs):
 
     return Project.objects.create(**defaults)
 
+
 def create_test_project_member(project, user, **kwargs):
     defaults = {
         "project": project,

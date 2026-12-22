@@ -1,15 +1,15 @@
+from common.factories import accounts_factories as f
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from common.factories import accounts_factories as f
 
 User = get_user_model()
 
 
 class ObtainToken(APITestCase):
     """Test cases for obtain token."""
+
     @classmethod
     def setUpTestData(cls):
         cls.url = reverse("accounts:token")
@@ -37,7 +37,6 @@ class ObtainToken(APITestCase):
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
 
-
     def test_unauthorized_user(self):
         """Obtain token for unauthorized user."""
 
@@ -46,10 +45,12 @@ class ObtainToken(APITestCase):
             data={
                 "username": "testUser",
                 "password": "Invalid-Password",
-            }
+            },
         )
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
         self.assertNotIn("access", response.data)
         self.assertNotIn("refresh", response.data)

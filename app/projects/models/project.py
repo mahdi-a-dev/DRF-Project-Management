@@ -1,7 +1,6 @@
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.contrib.auth import get_user_model
-
 from workspaces.models import WorkspaceMember
 
 User = get_user_model()
@@ -9,8 +8,13 @@ User = get_user_model()
 
 class Project(models.Model):
     """Represents a project"""
-    workspace = models.ForeignKey("workspaces.Workspace", on_delete=models.CASCADE, related_name="projects")
-    owner = models.ForeignKey(User, on_delete=models.PROTECT, related_name="owned_projects")
+
+    workspace = models.ForeignKey(
+        "workspaces.Workspace", on_delete=models.CASCADE, related_name="projects"
+    )
+    owner = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="owned_projects"
+    )
 
     title = models.CharField(max_length=200)
     description = models.TextField(max_length=1000, blank=True)
@@ -26,13 +30,15 @@ class Project(models.Model):
             return
 
         admin_member = WorkspaceMember.objects.filter(
-                workspace=self.workspace,
-                user_id=self.owner_id,
-                role=WorkspaceMember.Role.ADMIN
+            workspace=self.workspace,
+            user_id=self.owner_id,
+            role=WorkspaceMember.Role.ADMIN,
         ).exists()
 
         if not admin_member:
-            raise ValidationError("Owner must be Admin member or owner of the workspace")
+            raise ValidationError(
+                "Owner must be Admin member or owner of the workspace"
+            )
 
     def save(self, *args, **kwargs):
         # call full_clean before save.
@@ -43,4 +49,4 @@ class Project(models.Model):
         return self.title
 
     class Meta:
-        ordering = ['-created_at']
+        ordering = ["-created_at"]

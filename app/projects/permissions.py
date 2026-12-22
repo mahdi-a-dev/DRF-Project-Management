@@ -1,7 +1,9 @@
 from rest_framework import permissions
 from rest_framework.permissions import SAFE_METHODS
-from projects.models import Project, ProjectMember
 from workspaces.models import Workspace, WorkspaceMember
+
+from projects.models import Project, ProjectMember
+
 
 def has_workspace_access(request, workspace, project=None, is_creating_project=False):
     """
@@ -23,8 +25,7 @@ def has_workspace_access(request, workspace, project=None, is_creating_project=F
         return True
 
     membership = WorkspaceMember.objects.filter(
-        workspace=workspace,
-        user=request.user
+        workspace=workspace, user=request.user
     ).first()
 
     if not membership:
@@ -38,16 +39,16 @@ def has_workspace_access(request, workspace, project=None, is_creating_project=F
     else:
         return project.owner_id == request.user.id
 
+
 class CanAccessWorkspaceProjectCollection(permissions.BasePermission):
     """
     Allows workspace owners and members to list projects.
     Only workspace owners and project admin can create projects.
     """
+
     def has_permission(self, request, view):
         # get workspace by giving url param
-        workspace = Workspace.objects.filter(
-            pk=view.kwargs.get("workspace_id")
-        ).first()
+        workspace = Workspace.objects.filter(pk=view.kwargs.get("workspace_id")).first()
 
         if not workspace:
             return False
@@ -60,10 +61,9 @@ class CanAccessProjectMemberCollection(permissions.BasePermission):
     Allows workspace owners and members to list project members.
     Only workspace owners and project admin can add project members.
     """
+
     def has_permission(self, request, view):
-        project = Project.objects.filter(
-            pk=view.kwargs.get("project_id")
-        ).first()
+        project = Project.objects.filter(pk=view.kwargs.get("project_id")).first()
 
         if not project:
             return False
@@ -76,6 +76,7 @@ class WorkspaceProjectObjectPermission(permissions.BasePermission):
     Allows workspace owners and members to retrieve project and project members.
     Only workspace owners and project owner can update or delete them.
     """
+
     def has_object_permission(self, request, view, obj):
         # Check obj is instance of Project or ProjectMember.
         if isinstance(obj, Project):

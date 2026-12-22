@@ -1,7 +1,6 @@
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.contrib.auth import get_user_model
-
 from workspaces.models import WorkspaceMember
 
 User = get_user_model()
@@ -9,8 +8,13 @@ User = get_user_model()
 
 class ProjectMember(models.Model):
     """Represents a project member"""
-    project = models.ForeignKey("Project", on_delete=models.CASCADE, related_name="members")
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="project_memberships")
+
+    project = models.ForeignKey(
+        "Project", on_delete=models.CASCADE, related_name="members"
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="project_memberships"
+    )
 
     joined_at = models.DateTimeField(auto_now_add=True)
 
@@ -24,8 +28,7 @@ class ProjectMember(models.Model):
         being added as project members.
         """
         is_workspace_member = WorkspaceMember.objects.filter(
-            workspace_id=self.project.workspace_id,
-            user_id=self.user_id
+            workspace_id=self.project.workspace_id, user_id=self.user_id
         ).exists()
 
         if self.user_id == self.project.owner_id:
@@ -43,10 +46,10 @@ class ProjectMember(models.Model):
         super().save(*args, **kwargs)
 
     class Meta:
-        ordering = ['-joined_at']
+        ordering = ["-joined_at"]
         constraints = [
             models.UniqueConstraint(
-                fields=['project', 'user'],
-                name='unique_project_member',
+                fields=["project", "user"],
+                name="unique_project_member",
             )
         ]

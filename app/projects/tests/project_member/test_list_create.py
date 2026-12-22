@@ -1,19 +1,23 @@
+from common.factories import (
+    accounts_factories as af,
+)
+from common.factories import (
+    projects_factories as pf,
+)
+from common.factories import (
+    workspaces_factories as wf,
+)
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from common.factories import (
-    accounts_factories as af,
-    workspaces_factories as wf,
-    projects_factories as pf,
-)
 
 User = get_user_model()
 
 
 class TestProjectMemberListCreateView(APITestCase):
     """Test cases for ProjectMemberListCreateAPIView."""
+
     @classmethod
     def setUpTestData(cls):
         cls.workspace_owner = af.create_test_user(username="workspace-owner")
@@ -58,7 +62,9 @@ class TestProjectMemberListCreateView(APITestCase):
         """Unauthenticated user cannot list project members."""
 
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_list_project_members_non_member_forbidden(self):
         """A non-member cannot list project members."""
@@ -96,7 +102,9 @@ class TestProjectMemberListCreateView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.post(self.url, data={"user_id": self.workspace_owner.id})
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )
 
     def test_add_project_member_project_owner_forbidden(self):
         """Project owner cannot be added as a project member."""
@@ -104,7 +112,9 @@ class TestProjectMemberListCreateView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.post(self.url, data={"user_id": self.workspace_owner.id})
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )
 
     def test_add_project_member_already_member(self):
         """Adding an already existing project member fails."""
@@ -112,7 +122,9 @@ class TestProjectMemberListCreateView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.post(self.url, data={"user_id": self.member.id})
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )
 
     def test_add_project_member_not_workspace_member_forbidden(self):
         """A user not in the workspace cannot be added as a project member."""
@@ -122,4 +134,6 @@ class TestProjectMemberListCreateView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.post(self.url, data={"user_id": outside_user.id})
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )

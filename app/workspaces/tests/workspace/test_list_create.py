@@ -1,17 +1,20 @@
-from rest_framework import status
-from rest_framework.test import APITestCase
 from common.factories import (
     accounts_factories as af,
+)
+from common.factories import (
     workspaces_factories as wf,
 )
-from django.urls import reverse
 from django.contrib.auth import get_user_model
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 User = get_user_model()
 
 
 class TestWorkspaceListCreateView(APITestCase):
     """Test cases for WorkspaceListCreate view."""
+
     @classmethod
     def setUpTestData(cls):
         cls.url = reverse("workspaces:list-create")
@@ -79,4 +82,6 @@ class TestWorkspaceListCreateView(APITestCase):
             data=data,
         )
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )

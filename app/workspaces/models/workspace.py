@@ -3,12 +3,12 @@ from django.db import models
 
 User = get_user_model()
 
+
 class Workspace(models.Model):
     """Represents a Workspace"""
+
     owner = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name="owned_workspaces"
+        User, on_delete=models.CASCADE, related_name="owned_workspaces"
     )
 
     title = models.CharField(max_length=250)

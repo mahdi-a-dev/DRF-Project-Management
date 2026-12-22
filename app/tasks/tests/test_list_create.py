@@ -1,20 +1,26 @@
+from common.factories import (
+    accounts_factories as af,
+)
+from common.factories import (
+    projects_factories as pf,
+)
+from common.factories import (
+    tasks_factories as tf,
+)
+from common.factories import (
+    workspaces_factories as wf,
+)
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from common.factories import (
-    accounts_factories as af,
-    workspaces_factories as wf,
-    projects_factories as pf,
-    tasks_factories as tf,
-)
 
 User = get_user_model()
 
 
 class TestProjectTaskListCreateView(APITestCase):
     """Test cases for ProjectTaskListCreateAPIView."""
+
     @classmethod
     def setUpTestData(cls):
         cls.workspace_owner = af.create_test_user(username="workspace-owner")
@@ -24,7 +30,9 @@ class TestProjectTaskListCreateView(APITestCase):
         )
 
         cls.member = af.create_test_user(username="member")
-        cls.workspace_member = wf.create_test_workspace_member(workspace=cls.workspace, user=cls.member)
+        cls.workspace_member = wf.create_test_workspace_member(
+            workspace=cls.workspace, user=cls.member
+        )
         pf.create_test_project_member(project=cls.project, user=cls.member)
 
         cls.non_member = af.create_test_user(username="non-member")
@@ -62,7 +70,9 @@ class TestProjectTaskListCreateView(APITestCase):
         """Unauthenticated user cannot list project tasks."""
 
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_list_project_tasks_non_member_forbidden(self):
         """A user who is not a project member cannot list project tasks."""
@@ -114,7 +124,9 @@ class TestProjectTaskListCreateView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.post(self.url, data=data)
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )
 
     def test_create_task_member_assigns_to_self(self):
         """Project member can create a task assigned to themselves."""
@@ -142,4 +154,6 @@ class TestProjectTaskListCreateView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.post(self.url, data=data)
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )

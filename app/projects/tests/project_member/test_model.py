@@ -1,17 +1,23 @@
-from django.contrib.auth import get_user_model
-from django.test import TestCase
 from common.factories import (
     accounts_factories as af,
-    workspaces_factories as wf,
+)
+from common.factories import (
     projects_factories as pf,
 )
-from projects.models import Project, ProjectMember
+from common.factories import (
+    workspaces_factories as wf,
+)
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from projects.models import ProjectMember
 
 User = get_user_model()
 
 
 class TestProjectMemberModel(TestCase):
     """Test ProjectMember Model"""
+
     @classmethod
     def setUpTestData(cls):
         cls.workspace_owner = af.create_test_user(username="workspace-owner")
@@ -21,8 +27,12 @@ class TestProjectMemberModel(TestCase):
             workspace=cls.workspace, owner=cls.workspace_owner
         )
         cls.member = af.create_test_user()
-        cls.workspace_member = wf.create_test_workspace_member(workspace=cls.workspace, user=cls.member)
-        cls.project_member = pf.create_test_project_member(project=cls.project, user=cls.member)
+        cls.workspace_member = wf.create_test_workspace_member(
+            workspace=cls.workspace, user=cls.member
+        )
+        cls.project_member = pf.create_test_project_member(
+            project=cls.project, user=cls.member
+        )
 
     def test_model_entry(self):
         """

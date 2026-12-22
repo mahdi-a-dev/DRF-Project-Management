@@ -1,11 +1,13 @@
-from rest_framework import status
-from rest_framework.test import APITestCase
 from common.factories import (
     accounts_factories as af,
+)
+from common.factories import (
     workspaces_factories as wf,
 )
-from django.urls import reverse
 from django.contrib.auth import get_user_model
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from workspaces.models import WorkspaceMember
 
@@ -14,19 +16,25 @@ User = get_user_model()
 
 class TestWorkspaceMemberDetailView(APITestCase):
     """Test cases for WorkspaceMemberDetail view."""
+
     @classmethod
     def setUpTestData(cls):
 
-        cls.workspace_owner = af.create_test_user(username='owner')
+        cls.workspace_owner = af.create_test_user(username="owner")
 
         cls.workspace = wf.create_test_workspace(owner=cls.workspace_owner)
 
         cls.user = af.create_test_user()
-        cls.workspace_member = wf.create_test_workspace_member(user=cls.user, workspace=cls.workspace)
+        cls.workspace_member = wf.create_test_workspace_member(
+            user=cls.user, workspace=cls.workspace
+        )
 
         cls.url = reverse(
             "workspaces:member-detail",
-            kwargs={"workspace_id": cls.workspace.id, "member_id": cls.workspace_member.id},
+            kwargs={
+                "workspace_id": cls.workspace.id,
+                "member_id": cls.workspace_member.id,
+            },
         )
 
     def test_get_workspace_member_detail(self):
@@ -53,7 +61,9 @@ class TestWorkspaceMemberDetailView(APITestCase):
 
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_update_workspace_member_success(self):
         """Workspace owner can update a member's role."""
@@ -84,8 +94,12 @@ class TestWorkspaceMemberDetailView(APITestCase):
         self.client.force_authenticate(user=self.workspace_owner)
         response = self.client.delete(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT, response.data)
-        self.assertFalse(WorkspaceMember.objects.filter(pk=self.workspace_member.pk).exists())
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.data
+        )
+        self.assertFalse(
+            WorkspaceMember.objects.filter(pk=self.workspace_member.pk).exists()
+        )
 
     def test_delete_workspace_member_forbidden_for_member(self):
         """A workspace member cannot remove another member."""

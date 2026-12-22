@@ -1,4 +1,5 @@
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, BasePermission
+
 from workspaces.models import Workspace, WorkspaceMember
 
 
@@ -32,9 +33,7 @@ class CanAccessWorkspaceMember(BasePermission):
 
     def has_permission(self, request, view):
         # get workspace by giving query param
-        workspace = Workspace.objects.filter(
-            pk=view.kwargs.get("workspace_id")
-        ).first()
+        workspace = Workspace.objects.filter(pk=view.kwargs.get("workspace_id")).first()
 
         if not workspace:
             return False

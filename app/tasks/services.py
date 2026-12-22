@@ -15,8 +15,9 @@ ALLOWED_STATUS_TRANSITIONS = {
         Task.Status.CANCELED,
     ],
     Task.Status.DONE: [],
-    Task.Status.CANCELED: []
+    Task.Status.CANCELED: [],
 }
+
 
 def can_transition(task, new_status):
     if task.status == new_status:

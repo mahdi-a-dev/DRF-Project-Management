@@ -1,11 +1,13 @@
-from rest_framework import status
-from rest_framework.test import APITestCase
 from common.factories import (
     accounts_factories as af,
+)
+from common.factories import (
     workspaces_factories as wf,
 )
-from django.urls import reverse
 from django.contrib.auth import get_user_model
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from workspaces.models import Workspace
 
@@ -14,6 +16,7 @@ User = get_user_model()
 
 class TestWorkspaceDetailView(APITestCase):
     """Test cases for WorkspaceDetail view."""
+
     @classmethod
     def setUpTestData(cls):
         cls.user = af.create_test_user()
@@ -37,7 +40,9 @@ class TestWorkspaceDetailView(APITestCase):
 
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_401_UNAUTHORIZED, response.data
+        )
 
     def test_get_workspace_not_member(self):
         """A user who is not owner or member gets 404."""
@@ -81,7 +86,9 @@ class TestWorkspaceDetailView(APITestCase):
         self.client.force_authenticate(user=self.user)
         response = self.client.delete(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT, response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.data
+        )
         self.assertFalse(Workspace.objects.filter(pk=self.workspace.pk).exists())
 
     def test_delete_workspace_forbidden_for_member(self):
